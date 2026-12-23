@@ -4,7 +4,7 @@
 set -uo pipefail
 copy="$1/$2.tree"
 log="$1/$2.log"
-cp -R . "$copy" && cd "$copy" || exit 1
+cp -R . "$copy" && cd "$copy" && mkdir -p build || exit 1
 if timeout 900 python3 -m unittest discover -s tests -p "$2" >"$log" 2>&1; then
   echo "$2: $(tail -1 "$log")"
 else
