@@ -10,7 +10,7 @@
 
 <h2 align="center">歌曲到哪一段，点一下就切。</h2>
 
-<p align="center">一款配合 Valeton GP-5 现场演奏的安卓应用。前奏、Riff、独奏各对应效果器上的一个预设，手机通过蓝牙或 USB 切换。</p>
+<p align="center">一款配合顽声 VALETON GP-5 综合效果器现场演奏的安卓应用。前奏、Riff、独奏各对应效果器上的一个预设，手机通过蓝牙或 USB 切换。</p>
 
 <h3 align="center"><a href="https://asmodeliy.github.io/pedalcue/zh/">在浏览器中试用</a> · <a href="https://github.com/asmodeliy/pedalcue/releases/latest">下载 APK</a> · <a href="docs/demo.mp4">观看视频（27 秒）</a></h3>
 
@@ -77,7 +77,7 @@
 | 在效果器屏幕上显示歌名和段落 | 不支持 | 支持 |
 | 实时编辑音色、管理预设、箱头采样 | 不支持 | 支持 |
 
-本仓库不包含固件。
+开源固件在 [`firmware/`](firmware/README.zh-CN.md)：包括针对 Frost 的补丁、编译脚本和安装步骤。未修改的 Frost 也能用，只是效果器屏幕上不显示歌名。
 
 ## 难点
 
@@ -123,6 +123,7 @@ npm run build
 web/                   界面与效果器协议，原生 JavaScript
 bundles/               为应用封装 Frost 模块的入口
 android/java/          蓝牙、USB MIDI、登录、下载、更新
+firmware/              针对开源固件的补丁和编译脚本
 vendor/frost/          Frost 网页编辑器（MIT）
 tests/                 测试与模拟效果器
 site/                  三种语言的项目页面

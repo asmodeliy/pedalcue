@@ -1,0 +1,24 @@
+name: Firmware
+on:
+  push:
+    paths: ['firmware/**', '.github/workflows/firmware.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: sudo apt-get update -q && sudo apt-get install -yq clang libc6-i386 xz-utils
+      - run: firmware/build.sh
+        env:
+          FIRMWARE_TESTS: 1
+      - uses: actions/upload-artifact@v6
+        with:
+          name: firmware
+          path: build/firmware/out

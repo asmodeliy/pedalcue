@@ -77,7 +77,7 @@ Turn it on from the phone and read the note from where you stand.
 | Song and part names on the pedal screen | no | yes |
 | Live tone editing, preset storage, captures | no | yes |
 
-The firmware itself is not in this repository.
+The open firmware is in [`firmware/`](firmware/README.md): a patch on Frost, a build script and install steps. Unmodified Frost works too, without song names on the pedal screen.
 
 ## The harder parts
 
@@ -123,6 +123,7 @@ The first build creates a signing key in `keystore/`, which git ignores. Keep it
 web/                   screens and pedal protocol, plain JavaScript
 bundles/               entry points that wrap Frost modules for the app
 android/java/          Bluetooth, USB MIDI, sign-in, downloads, updates
+firmware/              patch and build script for the open firmware
 vendor/frost/          Frost web editor (MIT)
 tests/                 tests and the simulated pedal
 site/                  project page in three languages

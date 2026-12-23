@@ -77,7 +77,7 @@ TONE3000에서 찾거나 `.nam` 파일을 엽니다. 폰이 캡처를 페달용 
 | 페달 화면에 곡과 파트 이름 표시 | 안 됨 | 됨 |
 | 실시간 톤 편집, 프리셋 관리, 앰프 캡처 | 안 됨 | 됨 |
 
-펌웨어는 이 저장소에 없습니다.
+오픈 펌웨어는 [`firmware/`](firmware/README.ko.md)에 있습니다. Frost에 적용하는 패치, 빌드 스크립트, 설치 방법이 들어 있습니다. 고치지 않은 Frost도 쓸 수 있지만 페달 화면에 곡 이름이 나오지 않습니다.
 
 ## 어려웠던 부분
 
@@ -123,6 +123,7 @@ npm run build
 web/                   화면과 페달 프로토콜, 순수 JavaScript
 bundles/               Frost 모듈을 앱용으로 감싸는 진입점
 android/java/          블루투스, USB MIDI, 로그인, 다운로드, 업데이트
+firmware/              오픈 펌웨어 패치와 빌드 스크립트
 vendor/frost/          Frost 웹 편집기 (MIT)
 tests/                 테스트와 가상 페달
 site/                  세 언어로 된 소개 페이지

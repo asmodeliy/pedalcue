@@ -18,6 +18,10 @@ Changed here:
 | `web/color_icons.js` | Icons for those three |
 | `web/converter/convert.js` | Reads input levels given in dBu, takes segment and batch sizes as options |
 
+## Firmware (`firmware/`), MIT
+
+`firmware/frost-gp5.patch` changes Frost at the same commit. The firmware file in releases is built from Frost and [OpenGP5](https://github.com/OpenGP5/OpenGP5), both MIT, with Frost's built-in cabinet, "Cookie Monster" from the Jesters Brutal Pack 1.0 (CC0 1.0). Frost's notices for these parts are in `vendor/frost/THIRD_PARTY_NOTICES.md`. The compilers are downloaded by the build script and are not part of this repository.
+
 ## OpenGP5, MIT
 
 `android/java/app/pedalcue/Gp5Firmware.java` follows the image format and USB update messages of `gp5tool` from [OpenGP5](https://github.com/OpenGP5/OpenGP5). Copyright (c) 2026 the OpenGP5 contributors. The text is in `vendor/frost/web/flasher/LICENSE-OpenGP5`.

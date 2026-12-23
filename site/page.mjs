@@ -25,7 +25,7 @@ const TEXT = {
     idle: 'Nothing yet. Tap a part on the phone.',
     names: { 37: 'Load preset', 41: 'Backing volume', tuner: 'TUNER', cc7: 'Volume', cc86: 'Tuner', cc90: 'BYPASS', 21: 'Turn a knob', 22: 'Block on or off', 32: 'Save preset', other: 'Message' },
     firmwareTitle: 'Which firmware is on your pedal?',
-    firmwareText: 'The app asks the pedal when it connects. Stock firmware gives you the stage controls. The rest needs the open firmware based on Frost, which is not included here.',
+    firmwareText: 'The app asks the pedal when it connects. Stock firmware gives you the stage controls. The rest needs the open firmware, which is based on Frost and comes with each release.',
     columns: ['', 'Stock Valeton', 'Open firmware'],
     rows: [
       ['Switch presets, tuner, solo boost, CTL', 'yes', 'yes'],
@@ -55,11 +55,11 @@ const TEXT = {
     notices: 'Third-party notices',
   },
   zh: {
-    title: 'PedalCue：Valeton GP-5 的舞台控制器',
-    description: '开源安卓应用，按歌曲段落切换 GP-5 预设，支持蓝牙和 USB。可在浏览器中用模拟效果器试用。',
+    title: 'PedalCue：顽声 VALETON GP-5 的舞台控制器',
+    description: '开源安卓应用，按歌曲段落切换顽声 GP-5 综合效果器的预设，支持蓝牙和 USB。可在浏览器中用模拟效果器试用。',
     skip: '跳到正文',
     h1: '歌曲到哪一段，点一下就切。',
-    lead: 'PedalCue 是一款配合 Valeton GP-5 现场演奏的安卓应用。前奏、Riff、独奏各对应效果器上的一个预设，手机通过蓝牙或 USB 切换。',
+    lead: 'PedalCue 是一款配合顽声 VALETON GP-5 现场演奏的安卓应用。前奏、Riff、独奏各对应效果器上的一个预设，手机通过蓝牙或 USB 切换。',
     download: '下载 APK',
     source: 'GitHub 源代码',
     open: '打开演示',
@@ -71,7 +71,7 @@ const TEXT = {
     idle: '还没有数据。请在手机上点一个段落。',
     names: { 37: '加载预设', 41: '伴奏音量', tuner: 'TUNER', cc7: '音量', cc86: '调音器', cc90: 'BYPASS', 21: '调节旋钮', 22: '开关模块', 32: '保存预设', other: '消息' },
     firmwareTitle: '你的效果器是哪种固件？',
-    firmwareText: '连接时应用会自动识别。原厂固件可以使用舞台控制功能，其余功能需要基于 Frost 的开源固件。本项目不包含固件。',
+    firmwareText: '连接时应用会自动识别。原厂固件可以使用舞台控制功能，其余功能需要基于 Frost 的开源固件，每个版本都附带。',
     columns: ['', '原厂 Valeton', '开源固件'],
     rows: [
       ['切换预设、调音器、独奏增益、CTL', 'yes', 'yes'],
@@ -117,7 +117,7 @@ const TEXT = {
     idle: '아직 없습니다. 폰에서 파트를 눌러 보세요.',
     names: { 37: '프리셋 불러오기', 41: '반주 음량', tuner: 'TUNER', cc7: '볼륨', cc86: '튜너', cc90: 'BYPASS', 21: '노브 조절', 22: '블록 켜고 끄기', 32: '프리셋 저장', other: '메시지' },
     firmwareTitle: '페달에 어떤 펌웨어가 있나요?',
-    firmwareText: '연결할 때 앱이 알아서 확인합니다. 순정 펌웨어에서는 무대용 기능을 쓸 수 있고, 나머지는 Frost 기반 오픈 펌웨어가 필요합니다. 펌웨어는 여기에 들어 있지 않습니다.',
+    firmwareText: '연결할 때 앱이 알아서 확인합니다. 순정 펌웨어에서는 무대용 기능을 쓸 수 있고, 나머지는 Frost 기반 오픈 펌웨어가 필요합니다. 펌웨어는 릴리스에 함께 올라갑니다.',
     columns: ['', 'Valeton 순정', '오픈 펌웨어'],
     rows: [
       ['프리셋 전환, 튜너, 솔로 부스트, CTL', 'yes', 'yes'],
@@ -148,6 +148,15 @@ const TEXT = {
   },
 };
 
+// Opens the visitor's language, unless they came here from the language links.
+const LANGUAGE_REDIRECT = `
+<script>
+if (!document.referrer.startsWith(location.origin + location.pathname)) {
+  const language = navigator.language.slice(0, 2);
+  if (language === 'zh' || language === 'ko') location.replace(language + '/');
+}
+</script>`;
+
 export function page(lang) {
   const t = TEXT[lang];
   const base = lang === 'en' ? '' : '../';
@@ -168,7 +177,7 @@ export function page(lang) {
 <meta property="og:image" content="${SITE}media/social.png">
 <meta name="twitter:card" content="summary_large_image">
 ${LANGS.map((code) => `<link rel="alternate" hreflang="${TAGS[code]}" href="${SITE}${code === 'en' ? '' : `${code}/`}">`).join('\n')}
-<link rel="icon" href="${base}icon.svg">
+<link rel="icon" href="${base}icon.svg">${lang === 'en' ? LANGUAGE_REDIRECT : ''}
 <link rel="preload" href="${base}fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}site.css">
 </head>
