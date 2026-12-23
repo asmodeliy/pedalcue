@@ -1,0 +1,60 @@
+{
+ "source": "MIDI CC map from https://github.com/helvecioneto/gp5-wc (Apache-2.0), reduced to the controls this app uses.",
+ "midi_channel_indexed_from_zero": 0,
+ "commands": {
+  "presetSelect": {
+   "cc": 0
+  },
+  "patchVolume": {
+   "cc": 7
+  },
+  "tuner": {
+   "cc": 58
+  },
+  "ctl": {
+   "cc": 69
+  },
+  "modules": [
+   {
+    "key": "nr",
+    "cc": 48
+   },
+   {
+    "key": "pre",
+    "cc": 49
+   },
+   {
+    "key": "dst",
+    "cc": 50
+   },
+   {
+    "key": "ns",
+    "cc": 51
+   },
+   {
+    "key": "amp",
+    "cc": 52
+   },
+   {
+    "key": "cab",
+    "cc": 53
+   },
+   {
+    "key": "eq",
+    "cc": 54
+   },
+   {
+    "key": "mod",
+    "cc": 55
+   },
+   {
+    "key": "dly",
+    "cc": 56
+   },
+   {
+    "key": "rvb",
+    "cc": 57
+   }
+  ]
+ }
+}

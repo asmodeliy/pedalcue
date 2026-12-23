@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-skin="frost">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frost tools</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="rig.css">
+  <style>
+    body { margin: 0; padding: 10px; min-width: 0; overflow-x: hidden; }
+    body[data-view="looper"] #controller-pane, body[data-view="controller"] #looper-pane { display: none; }
+    @media (max-width: 560px) { .lpfeet2 { grid-template-columns: 1fr !important; } }
+    .tool-hint { margin: 0 0 10px; font: 13px/1.5 system-ui, sans-serif; opacity: .8; }
+  </style>
+</head>
+<body data-view="looper">
+  <section id="looper-pane">
+    <p class="tool-hint">Connect the GP-5 over USB and press <b>Start audio</b> to record and loop. If it feels late, adjust Timing correction in the Audio tab.</p>
+    <div class="lp" id="looper"></div>
+  </section>
+  <section id="controller-pane">
+    <p class="tool-hint">Plug an M-VAVE Chocolate Plus (switch on U) into the phone and press <b>Find controller</b>. Keep the GP-5 on Bluetooth so footswitch presses reach it. <b>Demo</b> shows the screen without a controller.</p>
+    <div class="ctl" id="controller"></div>
+  </section>
+  <script src="frost-tools.js"></script>
+</body>
+</html>

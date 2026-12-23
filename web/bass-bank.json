@@ -1,0 +1,62 @@
+[
+  {
+    "slot": 1,
+    "name": "Clean DI",
+    "category": "clean"
+  },
+  {
+    "slot": 2,
+    "name": "Warm Finger",
+    "category": "clean"
+  },
+  {
+    "slot": 3,
+    "name": "Vintage Soul",
+    "category": "clean"
+  },
+  {
+    "slot": 4,
+    "name": "Slap Bright",
+    "category": "clean"
+  },
+  {
+    "slot": 5,
+    "name": "Pick Rock",
+    "category": "drive"
+  },
+  {
+    "slot": 6,
+    "name": "Warm Grit",
+    "category": "drive"
+  },
+  {
+    "slot": 7,
+    "name": "Modern Drive",
+    "category": "drive"
+  },
+  {
+    "slot": 8,
+    "name": "Bass Fuzz",
+    "category": "drive"
+  },
+  {
+    "slot": 9,
+    "name": "Wide Chorus",
+    "category": "fx"
+  },
+  {
+    "slot": 10,
+    "name": "Funk Filter",
+    "category": "fx"
+  },
+  {
+    "slot": 11,
+    "name": "Deep Dub",
+    "category": "fx"
+  },
+  {
+    "slot": 12,
+    "name": "Low B",
+    "category": "clean"
+  }
+]

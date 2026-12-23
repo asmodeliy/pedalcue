@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Private OpenGP5 test VID:PID. Check the MIDI name and both ports
+         separately before offering automatic live control. -->
+    <usb-device vendor-id="4617" product-id="1" />
+</resources>

@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0b0e13">
+  <meta name="description" content="Stage controller for the Valeton GP-5: setlist, presets, live gain and NAM captures.">
+  <title>PedalCue</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="frost-skins.css">
+  <link rel="stylesheet" href="stage.css">
+</head>
+<body>
+  <div id="app" data-view="setlist">
+    <header class="masthead">
+      <div class="shell masthead-inner">
+        <h1><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2 12h3l3-8 5 16 5-16 5 16 3-8h4"/></svg>PedalCue</h1>
+        <button id="btn-stage-focus" class="button focus-button" type="button" aria-pressed="false">집중 모드</button>
+        <button id="btn-open-connect" class="connection-button" type="button" aria-controls="view-settings">
+          <span class="dot-led" id="conn-led" aria-hidden="true"></span>
+          <span id="conn-mode-badge">GP-5 연결</span>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="screen-scroll">
+      <section id="view-setlist" class="shell view stage" aria-labelledby="tab-setlist">
+        <header class="song-heading">
+          <svg class="signal-art" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div>
+            <p class="song-artist" id="stage-artist"></p>
+            <h2 id="stage-song">곡 선택</h2>
+          </div>
+          <button id="btn-open-songs" class="button song-change" type="button">곡 변경 <span class="chevron" aria-hidden="true"></span></button>
+        </header>
+        <div class="stage-parts">
+          <div class="section-heading">
+            <span id="stage-status" role="status">GP-5 연결 대기</span>
+            <span id="stage-dsp" class="count" hidden></span>
+            <span id="m-sl-pos" class="count"></span>
+            <button id="btn-edit-stage" class="button small edit-stage" type="button" aria-haspopup="dialog">파트 편집</button>
+          </div>
+          <div class="stage-live" id="stage-live">
+            <span id="stage-slot"></span>
+            <div class="stage-live-copy"><strong id="stage-part-name"></strong><small id="stage-preset-name"></small></div>
+            <button id="stage-action" type="button" class="button small">연결 설정</button>
+          </div>
+          <section id="live-tuner" class="live-tuner" aria-label="페달 튜너" hidden>
+            <div class="pitch-head"><span id="live-reference"></span><strong id="live-note">—</strong><span id="live-cents">—</span></div>
+            <div class="pitch-track" aria-hidden="true"><i id="live-pointer" hidden></i></div>
+            <div class="pitch-caption"><span>−50</span><strong id="live-direction"></strong><span>+50</span></div>
+          </section>
+          <div id="m-sl-parts-strip" class="part-list" aria-label="연주 파트"></div>
+
+        </div>
+        <button id="btn-saved-tone" class="button saved-tone" type="button" hidden>이 파트의 NAM 설정</button>
+        <section id="stage-tools" class="stage-tools" aria-label="연주 도구">
+          <div class="switch-bar">
+            <button id="btn-solo" class="switch-key" type="button" aria-pressed="false" disabled>솔로 부스트</button>
+            <button id="btn-ctl" class="switch-key" type="button" disabled>CTL</button>
+            <button id="btn-bypass" class="switch-key" type="button" aria-pressed="false" disabled>바이패스</button>
+            <button id="btn-tap" class="switch-key" type="button" disabled>탭 템포</button>
+          </div>
+          <button type="button" id="sc-open" aria-haspopup="dialog" hidden>
+            <span class="sc-name">사운드 체크</span><span id="sc-reading"></span><b id="sc-trim"></b><i class="chevron" aria-hidden="true"></i>
+          </button>
+          <div class="group slider-group">
+            <label class="volume-label" for="patch-vol-slider"><span id="patch-vol-name">마스터 볼륨</span> <output id="patch-vol-val" for="patch-vol-slider">100</output></label>
+            <input id="patch-vol-slider" type="range" min="0" max="100" value="100" disabled>
+          </div>
+          <div class="group slider-group" id="backing-mix" hidden>
+            <label class="volume-label" for="backing-volume"><span id="backing-source">BT 반주</span> <output id="backing-value" for="backing-volume">–</output></label>
+            <input id="backing-volume" type="range" min="0" max="100" step="1" value="100">
+            <button id="backing-mute" class="button small" type="button" aria-pressed="false">음소거</button>
+          </div>
+        </section>
+        <section id="stage-gain" class="stage-gain" aria-labelledby="gain-title" hidden>
+          <div class="section-heading">
+            <h3 id="gain-title">게인 조정</h3>
+            <button id="gain-reload" class="button small" type="button" hidden>다시 읽기</button>
+            <span id="gain-status" class="count" role="status"></span>
+          </div>
+          <div id="gain-stage-list" class="gain-stage-list" aria-label="게인 대상"></div>
+          <div class="gain-control">
+            <button id="gain-down" class="button small" type="button" aria-label="게인 낮추기">−</button>
+            <input id="gain-slider" type="range" min="0" max="100" step="1" value="0" aria-labelledby="gain-title">
+            <button id="gain-up" class="button small" type="button" aria-label="게인 올리기">+</button>
+            <output id="gain-value" class="gain-value" for="gain-slider">–</output>
+          </div>
+          <div class="gain-actions">
+            <button id="gain-reset" class="button small" type="button">원래 값</button>
+            <button id="gain-save" class="button small" type="button">페달에 저장</button>
+          </div>
+          <p id="gain-note" class="gain-note"></p>
+        </section>
+        <section class="stage-menu" aria-label="연주 도구">
+          <button id="btn-tone-edit" class="button" type="button" aria-haspopup="dialog" disabled>톤 편집</button>
+          <button id="btn-tone-library" class="button" type="button" aria-haspopup="dialog" disabled>추천 톤</button>
+          <button id="btn-tone3000" class="button" type="button" aria-haspopup="dialog">TONE3000 · NAM</button>
+          <button id="btn-patch-prev" class="button" type="button">이전 프리셋</button>
+          <button id="btn-patch-next" class="button" type="button">다음 프리셋</button>
+          <button id="btn-looper" class="button" type="button" disabled>루퍼·드럼</button>
+          <button class="button" type="button" data-open-pedal aria-haspopup="dialog" disabled>풋스위치·페달 설정</button>
+          <button id="btn-add-current" class="button" type="button">+ 지금 프리셋을 파트로</button>
+          <button id="btn-next-song" class="button" type="button">다음 곡</button>
+        </section>
+        <section id="stage-rehearsal" class="stage-rehearsal" aria-labelledby="rehearsal-title" hidden>
+          <h3 id="rehearsal-title">합주곡</h3>
+          <div id="rehearsal-quick-list" class="rehearsal-quick-list"></div>
+        </section>
+      </section>
+
+      <section id="view-songs" class="shell view library" aria-labelledby="tab-songs" hidden>
+        <header class="section-heading list-heading">
+          <h2>곡</h2>
+          <button id="btn-edit-setlist" class="button small" type="button" aria-haspopup="dialog">셋리스트 편집</button>
+        </header>
+        <div class="nam-library-actions">
+          <button id="btn-nam-finder" class="button primary" type="button" aria-haspopup="dialog">NAM · TONE3000</button>
+          <button id="btn-practice" class="button" type="button" aria-haspopup="dialog">MR 연습실</button>
+        </div>
+        <div class="search-field">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="song-search" type="search" autocomplete="off" enterkeyhint="search" placeholder="곡 이름 또는 아티스트" aria-label="곡 검색">
+          <button class="clear-search" type="button" aria-label="곡 검색어 지우기" data-clear="song-search" hidden>×</button>
+        </div>
+        <div class="category-rail song-filters" aria-label="곡 보기">
+          <button id="song-filter-all" class="cat-tab" type="button" aria-pressed="true">전체 곡</button>
+          <button id="song-filter-favorites" class="cat-tab" type="button" aria-pressed="false">즐겨찾기</button>
+          <span id="song-count" class="count"></span>
+        </div>
+        <div id="song-list" class="song-list"></div>
+      </section>
+
+      <section id="view-patches" class="shell view library" aria-labelledby="tab-patches" hidden>
+        <header class="section-heading list-heading">
+          <h2 id="patch-heading">프리셋</h2>
+          <span id="patch-count-lbl" class="count" aria-live="polite"></span>
+        </header>
+        <div class="search-field">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="patch-search" type="search" autocomplete="off" enterkeyhint="search" placeholder="이름 또는 슬롯 번호" aria-label="프리셋 검색">
+          <button class="clear-search" type="button" aria-label="프리셋 검색어 지우기" data-clear="patch-search" hidden>×</button>
+        </div>
+        <div class="category-rail" id="patch-cat-tabs" aria-label="프리셋 종류">
+          <button class="cat-tab active" data-cat="all" type="button" aria-pressed="true">전체</button>
+          <button class="cat-tab" data-cat="core" data-instrument="guitar" type="button" aria-pressed="false">기본 톤</button>
+          <button class="cat-tab" data-cat="band" data-instrument="guitar" type="button" aria-pressed="false">밴드·곡</button>
+          <button id="patch-filter-rehearsal" class="cat-tab" data-cat="rehearsal" data-instrument="guitar" type="button" aria-pressed="false">합주</button>
+          <button class="cat-tab" data-cat="a2" data-instrument="guitar" type="button" aria-pressed="false">Metallica</button>
+          <button class="cat-tab" data-cat="clean" data-instrument="bass" type="button" aria-pressed="false" hidden>클린</button>
+          <button class="cat-tab" data-cat="drive" data-instrument="bass" type="button" aria-pressed="false" hidden>드라이브</button>
+          <button class="cat-tab" data-cat="fx" data-instrument="bass" type="button" aria-pressed="false" hidden>이펙트</button>
+        </div>
+        <div id="patch-grid" class="preset-list"></div>
+      </section>
+
+      <section id="view-settings" class="shell view settings-view" aria-labelledby="settings-title" hidden>
+        <header class="section-heading list-heading">
+          <h2 id="settings-title" tabindex="-1">설정</h2>
+        </header>
+        <button id="btn-return-nam" class="button small" type="button" hidden>톤 찾기로 돌아가기</button>
+        <div class="settings-body">
+          <section id="settings-device" class="settings-group settings-section" aria-labelledby="settings-device-title">
+            <div class="settings-card-title">
+              <h3 id="settings-device-title">GP-5 기기</h3>
+              <p id="connect-description" class="muted-xs" role="status">GP-5 연결 대기</p>
+            </div>
+            <div class="device-setting usb-wired">
+              <div class="row-between">
+                <h4>USB-C · MIDI</h4>
+                <button id="btn-usb-scan" class="button small" type="button">장치 찾기</button>
+              </div>
+              <p id="usb-status" role="status">GP-5를 USB로 연결하세요</p>
+              <div id="usb-list" class="device-list"></div>
+              <label class="switch-row"><span>GP-5 USB 자동 연결</span><input id="usb-auto" type="checkbox" checked></label>
+              <div id="usb-audio" hidden>
+                <div class="row-between"><strong>USB 오디오</strong><button id="usb-audio-read" type="button" class="button small">다시 읽기</button></div>
+                <div id="usb-stream-state" hidden>
+                  <div class="usb-streams"><span id="usb-play">PLAY</span><span id="usb-record">REC</span></div>
+                  <label class="switch-row"><span>USB 녹음 중 직접 모니터</span><input id="usb-direct" type="checkbox" disabled></label>
+                </div>
+                <p class="muted-xs" id="usb-audio-note" role="status"></p>
+              </div>
+              <details class="power-guide">
+                <summary>페달 전원이 안 켜질 때</summary>
+                <p>폰에 USB-C OTG 어댑터를 꽂고 USB-A → USB-C 데이터 케이블로 GP-5를 연결하세요.</p>
+                <p>전원이 꺼지거나 불안정하면 외부 전원 USB 허브를 사용하세요. 앱에서는 폰의 전원 출력을 강제로 켤 수 없습니다.</p>
+              </details>
+            </div>
+
+            <div class="device-setting">
+              <div class="row-between">
+                <h4>Bluetooth</h4>
+                <button id="btn-ble-scan" class="button small" type="button">스캔</button>
+              </div>
+              <button id="btn-quick-last" class="button remembered-device hidden" type="button">다시 연결 · <span id="quick-last-label">GP-5</span></button>
+              <div id="ble-list" class="device-list"></div>
+              <label class="switch-row"><span>자동 재연결</span><input id="chk-auto-reconnect" type="checkbox" checked></label>
+            </div>
+
+            <button id="btn-disconnect" class="button disconnect hidden" type="button">연결 해제</button>
+          </section>
+          <details id="settings-firmware" class="settings-group settings-disclosure" hidden>
+            <summary>GP-5 펌웨어 <span class="muted-xs">USB-C · 베타</span></summary>
+            <div class="output-guide">
+              <p>C-to-C 직결로 켜지지 않으면 갤럭시에 USB-C OTG 어댑터를 꽂고 USB-A-to-C 데이터 케이블로 GP-5를 연결하세요. 먼저 평소처럼 켜지는지 확인하세요.</p>
+              <p>GP-5의 전원을 끈 뒤 풋스위치와 PARA를 누른 채 다시 켜세요. USB 전원을 쓰는 경우 두 버튼을 누른 채 USB를 다시 연결하세요.</p>
+              <p>설치가 끝날 때까지 앱을 열어 두고 본체 전원과 USB를 유지하세요.</p>
+              <div class="button-row">
+                <button id="btn-firmware-check-usb" class="button small" type="button">USB 연결 확인</button>
+                <button id="btn-firmware-file" class="button primary small" type="button">펌웨어 .bin 선택</button>
+              </div>
+              <p id="firmware-status" class="muted-xs" role="status" aria-live="polite"></p>
+            </div>
+          </details>
+          <details id="settings-output" class="settings-group settings-disclosure">
+            <summary>오디오 출력 <span class="muted-xs">스피커 AUX 직결</span></summary>
+            <div class="output-guide">
+              <p class="output-route"><strong>GP-5 OUT</strong> → 6.35 mm 스테레오 젠더 → 3.5 mm AUX 케이블 → <strong>스피커 AUX</strong></p>
+              <p><strong>케이블</strong> GP-5 쪽은 6.35 mm TRS 수, 케이블 쪽은 3.5 mm TRS 암 젠더를 사용합니다. AUX 케이블도 스테레오 TRS입니다.</p>
+              <p><strong>톤</strong> 연주용 프리셋을 그대로 쓰세요. GP-5 본체 전역 설정의 No Cab는 꺼 두면 프리셋의 캐비닛이 적용됩니다.</p>
+              <p><strong>볼륨</strong> GP-5와 스피커 볼륨을 낮춘 상태로 연결하고 연주하면서 천천히 올리세요. 깨끗한 톤에서도 소리가 찌그러지면 GP-5의 VOL부터 낮추세요.</p>
+            </div>
+          </details>
+          <section id="settings-tones" class="settings-group settings-section" aria-labelledby="settings-tones-title">
+            <h3 id="settings-tones-title">톤 및 기타</h3>
+            <button id="btn-guitar-library" class="settings-link" type="button" aria-haspopup="dialog">
+              <span>내 기타<small id="settings-guitar-name" class="muted-xs"></small></span>
+              <span class="chevron" aria-hidden="true"></span>
+            </button>
+            <details id="chatgpt-account-settings" class="settings-disclosure nam-chat-settings">
+              <summary>ChatGPT 추천 <span id="chatgpt-account-badge" class="muted-xs">연결 안 됨</span></summary>
+              <p id="chatgpt-status" class="muted-xs nam-status" aria-live="polite"></p>
+              <div class="button-row">
+                <button id="chatgpt-connect" type="button" class="button chatgpt-button">Continue with ChatGPT</button>
+                <button id="chatgpt-copy-link" type="button" class="button small" hidden>로그인 링크 복사</button>
+                <button id="chatgpt-copy-diagnostic" type="button" class="button small" hidden>연결 진단 복사</button>
+                <button id="chatgpt-check-connection" type="button" class="button small" hidden>OpenAI 연결 점검</button>
+                <button id="chatgpt-usage" type="button" class="button small" hidden>사용량 관리</button>
+                <button id="chatgpt-change-account" type="button" class="button small">다른 계정·워크스페이스</button>
+                <button id="chatgpt-disconnect" type="button" class="button small" hidden>연결 해제</button>
+              </div>
+            </details>
+            <details id="nam-account-settings" class="settings-disclosure">
+              <summary>TONE3000 계정 연결 <span id="nam-account-badge" class="muted-xs"></span></summary>
+              <p id="tone-account-status" class="muted-xs nam-status" role="status"></p>
+              <p class="muted-xs">TONE3000 설정에서 Publishable Key를 복사해 연결하세요. 등록된 콜백을 쓰는 경우 <code>pedalcue://tone3000/callback</code>을 허용하세요.</p>
+              <form id="nam-account-form" class="nam-fields">
+                <label>Publishable Key<input class="field" id="nam-client-id" maxlength="180" autocomplete="off" spellcheck="false" required></label>
+                <div class="button-row">
+                  <button type="submit" class="button small">TONE3000 로그인</button>
+                  <button type="button" id="nam-open-settings" class="button small">TONE3000 설정 열기</button>
+                  <button type="button" id="nam-disconnect" class="button small" hidden>연결 해제</button>
+                </div>
+              </form>
+            </details>
+          </section>
+          <section class="settings-group settings-section">
+            <div class="row-between">
+              <h3>앱 업데이트</h3>
+              <button id="btn-check-update" class="button small" type="button">버전 확인</button>
+            </div>
+            <div id="app-update-status" class="muted-xs update-status" aria-live="polite"></div>
+            <div class="button-row">
+              <button id="btn-app-update" class="button primary hidden" type="button">업데이트 받기</button>
+              <button id="btn-update-github" class="button small" type="button">GitHub 릴리스 열기</button>
+            </div>
+            <details class="github-update-settings">
+              <summary>비공개 업데이트용 GitHub 토큰</summary>
+              <p id="github-update-state" class="muted-xs"></p>
+              <p class="muted-xs">GitHub Fine-grained 토큰을 만들 때 <code>asmodeliy/pedalcue</code> 저장소에 Contents 읽기 권한을 선택하세요.</p>
+              <form id="github-update-form" class="nam-fields">
+                <input class="field" id="github-update-token" type="password" maxlength="260" autocomplete="off" placeholder="GitHub Fine-grained 토큰" aria-label="GitHub Fine-grained 토큰" required>
+                <div class="button-row">
+                  <button type="submit" class="button small">연결</button>
+                  <button id="github-update-clear" class="button small" type="button" hidden>연결 해제</button>
+                </div>
+              </form>
+            </details>
+          </section>
+
+          <section class="settings-group settings-section">
+            <div class="row-between">
+              <h3>프리셋 관리</h3>
+              <button id="btn-preset-manager" class="button small" type="button" aria-haspopup="dialog">열기</button>
+            </div>
+            <p class="muted-xs">페달의 실제 이름 읽기, 이름 변경·복사, 백업·복원, 캐비닛 IR 가져오기</p>
+          </section>
+
+          <section class="settings-group settings-section">
+            <h3>도구와 화면</h3>
+            <label>화면 테마
+              <select id="theme-select" class="field">
+                <option value="">기본</option>
+                <option value="vintage">빈티지</option>
+                <option value="noir">누아르</option>
+                <option value="color">컬러</option>
+                <option value="colordark">컬러 다크</option>
+              </select>
+            </label>
+            <label>NAM 변환 품질
+              <select id="nam-quality" class="field">
+                <option value="precise">정밀 (권장, 폰에서는 10분 이상)</option>
+                <option value="quick">빠르게 (몇 분, 정확도 약간 낮음)</option>
+              </select>
+            </label>
+            <div class="button-row">
+              <button class="button small" type="button" data-open-pedal aria-haspopup="dialog">풋스위치·페달 설정</button>
+              <button id="btn-footswitch" class="button small" type="button">외부 MIDI 풋스위치</button>
+              <button id="btn-diagnostic" class="button small" type="button">진단 리포트</button>
+              <button id="btn-bin-builder" class="button small" type="button">커스텀 .bin 만들기</button>
+              <button id="btn-editor" class="button small" type="button">Frost 전체 편집기</button>
+              <label class="lang-label" data-i18n-skip>언어 · Language<select id="lang-select" class="field" aria-label="Language"></select></label>
+            </div>
+          </section>
+
+          <details class="settings-group">
+            <summary>연결 진단</summary>
+            <dl class="diag-grid">
+              <div><dt>연결</dt><dd id="diag-transport">–</dd></div>
+              <div><dt>BLE MTU</dt><dd id="diag-mtu">–</dd></div>
+              <div><dt>송신 / 수신</dt><dd id="diag-counts">0 / 0</dd></div>
+            </dl>
+            <div class="button-row">
+              <button id="btn-sync-now" class="button small" type="button" disabled>기기 상태 읽기</button>
+              <button id="btn-clear-log" class="button small" type="button">로그 지우기</button>
+            </div>
+            <p id="sync-progress-lbl" class="muted-xs sync-status" aria-live="polite"></p>
+            <div id="log-box" class="log-box" aria-label="연결 로그"></div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="dock">
+      <div class="shell">
+        <div id="stage-navigation" class="stage-navigation" aria-label="셋리스트 이동">
+          <button id="m-sl-prev" class="stage-step" type="button">
+            <span class="chevron left" aria-hidden="true"></span>
+            <span class="step-copy"><small id="stage-prev-label">이전 파트</small><strong id="stage-prev-name"></strong></span>
+          </button>
+          <button id="m-sl-next" class="stage-step next" type="button">
+            <span class="step-copy"><small id="stage-next-label">다음 파트</small><strong id="stage-next-name"></strong></span>
+            <span class="chevron" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="live-row">
+          <button id="btn-current-preset" class="current-preset" type="button" aria-label="현재 프리셋 목록에서 보기">
+            <span id="cur-patch-num" class="slot-number">P45</span>
+            <span class="current-copy" aria-live="polite">
+              <span id="current-preset-caption" class="muted-xs">선택한 프리셋</span>
+              <strong id="cur-patch-name">S&amp;D Intro</strong>
+            </span>
+            <span class="chevron" aria-hidden="true"></span>
+          </button>
+          <button id="btn-tuner" class="tuner-button" type="button" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-6"/></svg><span id="btn-tuner-label">튜너</span>
+          </button>
+        </div>
+        <nav class="main-nav" aria-label="메인 화면">
+          <button class="nav-pill" id="tab-songs" data-view="songs" type="button" aria-controls="view-songs" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>곡</button>
+          <button class="nav-pill active" id="tab-setlist" data-view="setlist" type="button" aria-controls="view-setlist" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>연주</button>
+          <button class="nav-pill" id="tab-patches" data-view="patches" type="button" aria-controls="view-patches" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>프리셋</button>
+          <button class="nav-pill" id="tab-settings" data-view="settings" type="button" aria-controls="view-settings" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>설정<span id="update-dot" class="update-dot hidden" aria-hidden="true"></span></button>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="nam-modal" class="sheet" aria-labelledby="nam-title">
+    <header class="sheet-head">
+      <div>
+        <h2 id="nam-title">NAM 톤 찾기</h2>
+        <p class="muted-xs">Powered by TONE3000</p>
+      </div>
+      <button id="btn-close-nam" class="close-button" type="button" aria-label="NAM 톤 찾기 닫기" autofocus>×</button>
+    </header>
+    <div class="sheet-body nam-body">
+      <div class="nam-columns" role="group" aria-label="톤 가져오기">
+        <button id="nam-mode-direct" class="button toggle" type="button" aria-pressed="false">TONE3000</button>
+        <button id="nam-mode-song" class="button toggle" type="button" aria-pressed="true">곡별 추천</button>
+      </div>
+      <div id="nam-direct" class="nam-fields" hidden>
+        <form id="nam-catalog" class="nam-fields">
+          <label>앰프 이름 또는 TONE3000 링크<input id="nam-keywords" class="field" type="search" placeholder="Twin Reverb, AC30…" maxlength="512" enterkeyhint="search" autocomplete="off" required></label>
+          <div class="nam-columns">
+            <label>NAM 형식<select id="nam-catalog-format" class="field">
+              <option value="2">A2 (GP-5 적용)</option><option value="1">A1 (파일 받기)</option>
+            </select></label>
+            <button type="submit" class="button primary" id="nam-browse">검색</button>
+          </div>
+        </form>
+        <div class="nam-columns">
+          <button type="button" class="button small" id="nam-site">TONE3000 열기</button>
+          <button type="button" class="button small" id="nam-import">.nam 파일 열기</button>
+          <input type="file" id="nam-local" accept=".nam" hidden>
+        </div>
+        <p class="muted-xs" id="nam-direct-help">앱 연결 없이도 다운로드한 A2 .nam 파일을 열 수 있습니다. ZIP은 먼저 압축을 풀어 주세요.</p>
+      </div>
+      <button id="nam-resume" class="button" type="button" hidden>최근 받은 NAM 이어서 설정</button>
+      <form id="nam-search-form" class="nam-fields">
+        <label>곡 이름<input id="nam-song" class="field" maxlength="100" required></label>
+        <label>아티스트<input id="nam-artist" class="field" maxlength="100"></label>
+        <div class="nam-columns">
+          <label>사용할 기타<select id="nam-guitar" class="field" required></select></label>
+          <label>파트<select id="nam-part" class="field">
+            <option value="auto">곡에 맞게</option><option value="clean">클린</option><option value="rhythm">리듬</option><option value="lead">리드</option>
+          </select></label>
+        </div>
+        <div class="nam-columns">
+          <label>NAM 형식<select id="nam-architecture" class="field">
+            <option value="2">A2 (GP-5 적용)</option><option value="1">A1 (파일 받기)</option>
+          </select></label>
+          <button id="nam-search" type="submit" class="button primary">기본 톤 찾기</button>
+        </div>
+      </form>
+      <button id="btn-nam-accounts" class="button small nam-account-shortcut" type="button" aria-controls="view-settings">추천 및 다운로드 계정</button>
+      <p id="nam-status" class="muted-xs nam-status" aria-live="polite"></p>
+      <div id="nam-plan" class="settings-group nam-body" hidden>
+        <strong id="nam-summary"></strong>
+        <p id="nam-pickup" class="muted-xs"></p>
+        <p id="nam-settings" class="nam-values"></p>
+        <div class="button-row">
+          <button id="nam-preview" class="button small" type="button">GP-5 기본 톤으로 연주</button>
+          <button id="nam-save-preview" class="button small" type="button">기본 톤으로 곡 저장</button>
+        </div>
+      </div>
+      <div id="nam-results" class="nam-results"></div>
+      <button type="button" id="nam-more" class="button small" hidden>검색 결과 더 보기</button>
+      <div id="nam-models" class="settings-group nam-body" hidden>
+        <strong id="nam-tone-name"></strong>
+        <label class="nam-field-label">캡처<select id="nam-model" class="field"></select></label>
+        <label class="nam-field-label" id="nam-local-label" hidden>캡처 종류<select id="nam-local-gear" class="field">
+          <option value="">종류 선택</option>
+          <option value="amp-cab">앰프 + 캐비닛 (그대로 사용)</option>
+          <option value="amp">앰프 헤드 (P02 캐비닛 추가)</option>
+        </select></label>
+        <p class="muted-xs" id="nam-target" hidden></p>
+        <p id="nam-model-status" class="muted-xs nam-status" aria-live="polite"></p>
+        <div class="button-row">
+          <button id="nam-play" type="button" class="button primary">모델 저장 후 연주</button>
+          <button id="nam-install" type="button" class="button">프리셋에 저장</button>
+          <button id="nam-download" type="button" class="button small">NAM 파일로 저장</button>
+          <button id="nam-open-tone" type="button" class="button small">TONE3000에서 보기</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="guitar-modal" class="sheet" aria-labelledby="guitar-title">
+    <header class="sheet-head">
+      <h2 id="guitar-title">내 기타</h2>
+      <button id="btn-close-guitar" class="close-button" type="button" aria-label="내 기타 닫기" autofocus>×</button>
+    </header>
+    <div class="sheet-body nam-body">
+      <div id="guitar-list" class="nam-results"></div>
+      <button id="btn-new-guitar" class="button" type="button">기타 추가</button>
+      <form id="guitar-form" class="settings-group nam-fields" hidden>
+        <label>기타 이름<input id="guitar-name" class="field" maxlength="80" required></label>
+        <div class="nam-columns">
+          <label>픽업<select id="guitar-pickup" class="field">
+            <option value="single">싱글코일</option><option value="humbucker">험버커</option>
+            <option value="mini">미니 험버커</option><option value="p90">P-90</option><option value="other">기타</option>
+          </select></label>
+          <label>픽업 출력<select id="guitar-output" class="field">
+            <option value="low">낮음</option><option value="medium">보통</option><option value="high">높음</option>
+          </select></label>
+        </div>
+        <label>바디<select id="guitar-body" class="field">
+          <option value="solid">솔리드</option><option value="semi">세미할로우</option>
+          <option value="hollow">할로우</option><option value="other">기타</option>
+        </select></label>
+        <label>메모<input id="guitar-notes" class="field" maxlength="160" placeholder="튜닝, 줄 게이지, 픽업 위치 등"></label>
+        <div class="button-row">
+          <button type="submit" class="button primary">기타 저장</button>
+          <button type="button" id="guitar-remove" class="button disconnect" hidden>기타 삭제</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="frost-modal" class="sheet frost-sheet" aria-labelledby="frost-title">
+    <header class="sheet-head">
+      <div><h2 id="frost-title">루퍼 · 드럼</h2></div>
+      <button id="btn-close-frost" class="close-button" type="button" aria-label="닫기">×</button>
+    </header>
+    <iframe id="frost-frame" title="Frost 도구" allow="microphone"></iframe>
+  </dialog>
+
+  <dialog id="editor-modal" class="sheet frost-sheet" aria-labelledby="editor-title">
+    <header class="sheet-head">
+      <div><h2 id="editor-title">Frost 전체 편집기</h2></div>
+      <button id="btn-close-editor" class="close-button" type="button" aria-label="닫기">×</button>
+    </header>
+    <iframe id="editor-frame" title="Frost 전체 편집기"></iframe>
+  </dialog>
+
+  <dialog id="bin-modal" class="sheet" aria-labelledby="bin-title">
+    <header class="sheet-head">
+      <div><h2 id="bin-title">커스텀 .bin 만들기</h2><p id="bin-status" class="muted-xs" role="status">Valeton GP-5 펌웨어(.bin)를 고르세요.</p></div>
+      <button id="btn-close-bin" class="close-button" type="button" aria-label="닫기">×</button>
+    </header>
+    <div class="sheet-body library-body">
+      <p class="muted-xs">순정 펌웨어용 파일입니다. 이 파일을 설치하면 지금의 오픈 펌웨어는 지워집니다.</p>
+      <div class="button-row">
+        <button id="bin-open" class="button small" type="button">.bin 열기</button>
+        <button id="bin-save" class="button primary small" type="button" disabled>새 .bin 저장</button>
+        <input id="bin-file" type="file" hidden>
+      </div>
+      <label>부팅 로고 첫 줄<input id="bin-line1" class="field" maxlength="16" value="MY PEDAL"></label>
+      <label>부팅 로고 둘째 줄<input id="bin-line2" class="field" maxlength="22" value="GP-5"></label>
+      <button id="bin-logo" class="button small" type="button" disabled>로고 넣기</button>
+      <img id="bin-preview" class="bin-preview" alt="부팅 로고 미리보기" hidden>
+      <div id="bin-list" class="library-body"></div>
+    </div>
+  </dialog>
+
+  <dialog id="diag-modal" class="sheet" aria-labelledby="diag-title">
+    <header class="sheet-head">
+      <div><h2 id="diag-title">진단 리포트</h2><p class="muted-xs">이 리포트는 폰 밖으로 자동 전송되지 않습니다.</p></div>
+      <button id="btn-close-diag" class="close-button" type="button" aria-label="닫기">×</button>
+    </header>
+    <div class="sheet-body library-body">
+      <label>무슨 일이 있었나요<input id="diag-note" class="field" maxlength="500" autocomplete="off"></label>
+      <div class="button-row">
+        <button id="diag-read" class="button small" type="button">다시 읽기</button>
+        <button id="diag-save" class="button primary small" type="button">파일로 저장</button>
+      </div>
+      <pre id="diag-text" class="diag-text"></pre>
+    </div>
+  </dialog>
+
+  <dialog id="tone-modal" class="sheet" aria-labelledby="tone-title">
+    <header class="sheet-head">
+      <div>
+        <h2 id="tone-title">톤 편집</h2>
+        <p id="tone-status" class="muted-xs" role="status"></p>
+      </div>
+      <button id="btn-close-tone" class="close-button" type="button" aria-label="톤 편집 닫기" autofocus>×</button>
+    </header>
+    <div class="sheet-body tone-body">
+      <div class="button-row">
+        <button id="tone-undo" class="button small" type="button" disabled>↶ 실행 취소</button>
+        <button id="tone-redo" class="button small" type="button" disabled>↷ 다시 실행</button>
+      </div>
+      <div id="tone-chain" class="tone-chain" aria-label="시그널 체인"></div>
+      <div id="tone-block" class="tone-block"></div>
+      <div class="settings-group nam-fields">
+        <label>저장할 이름<input id="tone-save-name" class="field" maxlength="16" autocomplete="off"></label>
+        <label>저장할 자리<select id="tone-save-slot" class="field"></select></label>
+        <div class="button-row">
+          <button id="tone-save" class="button primary" type="button">페달에 저장</button>
+          <button id="tone-revert" class="button small" type="button">저장본으로 되돌리기</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="library-modal" class="sheet" aria-labelledby="library-title">
+    <header class="sheet-head">
+      <div>
+        <h2 id="library-title">추천 톤</h2>
+        <p id="library-status" class="muted-xs" role="status"></p>
+      </div>
+      <button id="btn-close-library" class="close-button" type="button" aria-label="추천 톤 닫기" autofocus>×</button>
+    </header>
+    <div id="library-list" class="sheet-body library-body"></div>
+  </dialog>
+
+  <dialog id="sc-modal" class="sheet" aria-labelledby="sc-title">
+    <header class="sheet-head">
+      <div><h2 id="sc-title">사운드 체크</h2><p class="muted-xs">페달에서 자동 보정 중 · 목표 −19 dBFS</p></div>
+      <button id="sc-close" class="close-button" type="button" aria-label="닫기" autofocus>×</button>
+    </header>
+    <div class="sheet-body library-body">
+      <p class="sc-guide">평소 세기로 각 파트를 몇 초씩 연주하세요. 반주를 제외한 기타 음량을 기준으로 −6~+2 dB까지 맞춥니다. 전원을 끄면 측정값이 초기화됩니다.</p>
+      <div class="section-heading"><strong id="sc-summary" role="status"></strong><button type="button" id="sc-refresh" class="button small">다시 읽기</button></div>
+      <div id="sc-list"></div>
+      <p class="sc-guide">스마트 솔로는 여유 음량에 맞춰 최대 3 dB와 중역을 더합니다. 솔로와 바이패스 중에는 기본 음량 학습을 쉽니다.</p>
+    </div>
+  </dialog>
+  <dialog id="pedal-modal" class="sheet" aria-labelledby="pedal-title">
+    <header class="sheet-head">
+      <div>
+        <h2 id="pedal-title">풋스위치·페달 설정</h2>
+        <p id="pedal-status" class="muted-xs" role="status"></p>
+      </div>
+      <button id="btn-close-pedal" class="close-button" type="button" aria-label="페달 설정 닫기" autofocus>×</button>
+    </header>
+    <div class="sheet-body library-body">
+      <div class="button-row">
+        <button id="pedal-read" class="button small" type="button">다시 읽기</button>
+        <button id="pedal-save" class="button primary small" type="button" disabled>설정 저장</button>
+        <button id="pedal-controller" class="button small" type="button">외부 MIDI 풋스위치</button>
+      </div>
+      <section id="pedal-foot" class="pedal-section"></section>
+      <section class="pedal-section">
+        <h3>CTL로 전환할 블록</h3>
+        <p class="muted-xs">‘풋스위치 짧게 밟기’를 CTL로 두면, 여기서 고른 블록들이 한 번에 켜지고 꺼집니다. 프리셋마다 따로 저장됩니다.</p>
+        <p id="pedal-ctl-name"></p>
+        <div id="pedal-ctl-list" class="pedal-checks"></div>
+        <button id="pedal-ctl-save" class="button small" type="button" disabled>CTL 지정 저장</button>
+      </section>
+      <section id="pedal-audio" class="pedal-section"></section>
+      <section id="pedal-screen" class="pedal-section"></section>
+    </div>
+  </dialog>
+
+  <dialog id="manager-modal" class="sheet" aria-labelledby="manager-title">
+    <header class="sheet-head">
+      <div>
+        <h2 id="manager-title">프리셋 관리</h2>
+        <p id="manager-status" class="muted-xs" role="status"></p>
+      </div>
+      <button id="btn-close-manager" class="close-button" type="button" aria-label="프리셋 관리 닫기" autofocus>×</button>
+    </header>
+    <div class="sheet-body library-body">
+      <div class="button-row">
+        <button id="manager-read" class="button primary small" type="button">페달에서 읽기</button>
+        <button id="manager-backup" class="button small" type="button">전체 백업</button>
+        <button id="manager-restore" class="button small" type="button">백업 복원</button>
+        <button id="manager-ir" class="button small" type="button">캐비닛 IR 가져오기</button>
+        <button id="manager-assets" class="button small" type="button">앰프 모델·캐비닛</button>
+        <button id="manager-model" class="button small" type="button">앰프 모델 파일 (.nam·.fcm)</button>
+        <input id="manager-model-file" type="file" hidden>
+        <button id="manager-setlist" class="button small" type="button">셋리스트를 페달에 보내기</button>
+        <input id="manager-preset-file" type="file" hidden>
+        <input id="manager-restore-file" type="file" hidden>
+        <input id="manager-ir-file" type="file" accept=".wav,audio/wav,audio/x-wav" hidden>
+      </div>
+      <div id="manager-list" class="library-body"></div>
+    </div>
+  </dialog>
+
+  <dialog id="practice-modal" class="sheet" aria-labelledby="practice-head">
+    <header class="sheet-head">
+      <div>
+        <h2 id="practice-head">MR 연습실</h2>
+        <p id="practice-title" class="muted-xs">폰에 있는 반주 파일을 고르세요.</p>
+      </div>
+      <button id="btn-close-practice" class="close-button" type="button" aria-label="MR 연습실 닫기" autofocus>×</button>
+    </header>
+    <div class="sheet-body library-body">
+      <button id="practice-pick" class="button primary" type="button">반주 파일 고르기</button>
+      <input id="practice-file" type="file" accept="audio/*" hidden>
+      <button id="practice-guide-pick" class="button small" type="button">가이드 기타 파일 추가 (선택)</button>
+      <input id="practice-guide-file" type="file" accept="audio/*" hidden>
+      <label class="volume-label" for="practice-mr-vol">반주 음량</label>
+      <input id="practice-mr-vol" class="practice-range" type="range" min="0" max="100" value="100">
+      <label class="volume-label" for="practice-guide-vol">가이드 기타 음량</label>
+      <input id="practice-guide-vol" class="practice-range" type="range" min="0" max="100" value="100" disabled>
+      <input id="practice-seek" class="practice-range" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+      <p id="practice-time" class="muted-xs">0:00 / 0:00</p>
+      <div class="button-row">
+        <button id="practice-back" class="button small" type="button">−5초</button>
+        <button id="practice-play" class="button primary small" type="button">재생</button>
+        <button id="practice-forward" class="button small" type="button">+5초</button>
+      </div>
+      <label class="volume-label" for="practice-speed">속도 <output id="practice-speed-val">100%</output></label>
+      <input id="practice-speed" class="practice-range" type="range" min="50" max="120" step="5" value="100">
+      <div class="button-row">
+        <button id="practice-a" class="button small" type="button">A 지정</button>
+        <button id="practice-b" class="button small" type="button">B 지정</button>
+        <button id="practice-loop" class="button small toggle" type="button" aria-pressed="false">A–B 반복</button>
+        <button id="practice-ramp" class="button small toggle" type="button" aria-pressed="false">반복마다 +5%</button>
+      </div>
+      <div class="settings-group nam-fields">
+        <label>메트로놈 BPM<input id="metro-bpm" class="field" type="number" min="40" max="240" value="90" inputmode="numeric"></label>
+        <div class="button-row">
+          <button id="metro-toggle" class="button small" type="button">메트로놈 시작</button>
+          <button id="metro-tap" class="button small" type="button">탭으로 맞추기</button>
+        </div>
+      </div>
+      <div class="row-between">
+        <h3 class="tone-name">자동 톤 전환</h3>
+        <button id="practice-cue-add" class="button small" type="button">지금 위치에 현재 프리셋</button>
+      </div>
+      <div id="practice-cues" class="library-body"></div>
+    </div>
+  </dialog>
+
+  <dialog id="edit-modal" class="sheet" aria-labelledby="edit-title">
+    <header class="sheet-head">
+      <div>
+        <h2 id="edit-title">셋리스트 편집</h2>
+        <p id="edit-song-name" class="muted-xs"></p>
+        <p id="setlist-editor-status" class="muted-xs" role="status"></p>
+      </div>
+      <button id="btn-close-edit" class="close-button" type="button" aria-label="셋리스트 편집 닫기" autofocus>×</button>
+    </header>
+    <div class="sheet-body editor-body">
+      <form id="edit-song-form" class="settings-group nam-fields">
+        <label>곡 이름<input id="edit-song-input" class="field" type="text" maxlength="100" required></label>
+        <div class="button-row">
+          <button class="button small" type="submit">곡 이름 저장</button>
+          <button id="edit-song-delete" class="button small disconnect" type="button">곡 삭제</button>
+        </div>
+      </form>
+      <div id="m-sl-list" class="editor-parts"></div>
+      <button id="m-sl-add" class="button" type="button">파트 추가</button>
+      <form id="m-sl-song-form" class="settings-group nam-fields">
+        <label>새 곡 이름<input id="m-sl-new-song" class="field" type="text" maxlength="100" required></label>
+        <button class="button small" type="submit">곡 추가</button>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="frost-midi.js"></script>
+  <script src="gain-tool.js"></script>
+  <script src="frost-tone.js"></script>
+  <script src="usb-stage.js"></script>
+  <script src="live-stage.js"></script>
+  <script src="state.js"></script>
+  <script src="sysex.js"></script>
+  <script src="commands.js"></script>
+  <script src="incoming.js"></script>
+  <script src="stage-view.js"></script>
+  <script src="live-gain.js"></script>
+  <script src="setlist-editor.js"></script>
+  <script src="native-events.js"></script>
+  <script src="app.js"></script>
+  <script src="tone-ui.js"></script>
+  <script src="soundcheck.js"></script>
+  <script src="storage-lib.js"></script>
+  <script src="preset-manager.js"></script>
+  <script src="pedal-settings.js"></script>
+  <script src="practice.js"></script>
+  <script src="extras.js"></script>
+  <script src="bin-builder.js"></script>
+  <script src="lang.js"></script>
+  <script src="i18n.js"></script>
+  <script src="nam-storage.js"></script>
+  <script src="nam.js"></script>
+</body>
+</html>

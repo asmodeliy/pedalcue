@@ -1,0 +1,4 @@
+/* The Frost editor inside the app: the looper and footswitch screens have their own app screens,
+   and firmware is installed from the app's settings. */
+a[data-view="controller"], a[data-view="looper"], a[data-view="firmware"], #install-start, #onboarding-install,
+#onboarding-title, #notice-firmware, .lang { display: none !important; }

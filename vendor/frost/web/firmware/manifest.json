@@ -1,0 +1,10 @@
+[
+  {
+    "id": "frost",
+    "title": "Frost",
+    "version": "",
+    "file": "",
+    "sha256": "",
+    "description": "Frost with USB audio, USB MIDI, BLE MIDI and the latest preset/IR changes. USB audio/BLE remains experimental."
+  }
+]

@@ -1,0 +1,471 @@
+{
+ "source": "Command bytes and effect ids from https://github.com/helvecioneto/gp5-wc (Apache-2.0), reduced to what this app sends.",
+ "sync_commands": {
+  "start_sync": {
+   "sysex": "8080F0000E00010000000201020400F7"
+  },
+  "request_patch_list": {
+   "sysex": "8080f0030500010000000201020204f7"
+  },
+  "request_snaptones": {
+   "sysex": "8080f0030500010000000201020204f7"
+  },
+  "request_ir_list": {
+   "sysex": "8080F0020900010000000201020200F7"
+  },
+  "request_current_patch_number": {
+   "sysex": "8080F0000700010000000201020403F7"
+  },
+  "request_patch_data": {
+   "sysex": "8080f0000900010000000201020401f7"
+  }
+ },
+ "patch_commands": {
+  "change_patch": {
+   "command_template": "0100061143{PATCH}000000"
+  }
+ },
+ "block_commands": {
+  "toggle_block": {
+   "command_template": "01000a11490{EFFECT}0000000{STATUS}000000"
+  }
+ },
+ "blocks": [
+  {
+   "name": "nr",
+   "effects": {
+    "00000000": {
+     "name": "Noise Reduction"
+    }
+   }
+  },
+  {
+   "name": "pre",
+   "effects": {
+    "00000000": {
+     "name": "Compressor"
+    },
+    "01000000": {
+     "name": "Compressor 2"
+    },
+    "1a000000": {
+     "name": "Booster"
+    },
+    "14000000": {
+     "name": "Volume"
+    },
+    "0b000000": {
+     "name": "EQ"
+    },
+    "0f000001": {
+     "name": "Auto Wah"
+    },
+    "15000001": {
+     "name": "Touch Wah"
+    },
+    "21000001": {
+     "name": "Octaver"
+    },
+    "23000001": {
+     "name": "Smart Harmony"
+    },
+    "29000001": {
+     "name": "Pitch Shifter"
+    }
+   }
+  },
+  {
+   "name": "dst",
+   "effects": {
+    "00000003": {
+     "name": "Overdrive"
+    },
+    "02000003": {
+     "name": "Distortion"
+    },
+    "06000003": {
+     "name": "Metal"
+    },
+    "2a000003": {
+     "name": "Crunch"
+    },
+    "29000003": {
+     "name": "Blues"
+    },
+    "30000003": {
+     "name": "Classic"
+    },
+    "2b000003": {
+     "name": "Bass Overdrive"
+    },
+    "22000003": {
+     "name": "Fuzz"
+    },
+    "24000003": {
+     "name": "Muff Fuzz"
+    },
+    "40000003": {
+     "name": "Bass Distortion"
+    }
+   }
+  },
+  {
+   "name": "amp",
+   "effects": {
+    "01000007": {
+     "name": "Tweedy"
+    },
+    "03000007": {
+     "name": "Bellman"
+    },
+    "04000007": {
+     "name": "Dark Twin"
+    },
+    "11000007": {
+     "name": "Foxy"
+    },
+    "14000007": {
+     "name": "J-120"
+    },
+    "15000007": {
+     "name": "Match"
+    },
+    "19000007": {
+     "name": "L-Star CL"
+    },
+    "2a000007": {
+     "name": "UK 45"
+    },
+    "2f000007": {
+     "name": "UK 50 JP"
+    },
+    "35000007": {
+     "name": "UK 800"
+    },
+    "24000007": {
+     "name": "Bellman 59b"
+    },
+    "27000007": {
+     "name": "Foxy 30TB"
+    },
+    "28000007": {
+     "name": "SUPDual OD"
+    },
+    "47000007": {
+     "name": "SOLO100 D"
+    },
+    "49000007": {
+     "name": "Z38 OD"
+    },
+    "4b000007": {
+     "name": "Bad-KY OD"
+    },
+    "53000007": {
+     "name": "Juice r100"
+    },
+    "65000007": {
+     "name": "Dizz VH"
+    },
+    "6a000007": {
+     "name": "Dizz VH+"
+    },
+    "5f000007": {
+     "name": "Eagle 120"
+    },
+    "5a000007": {
+     "name": "EV 51"
+    },
+    "59000007": {
+     "name": "Solo100 LD"
+    },
+    "68000007": {
+     "name": "Mess Dual V"
+    },
+    "69000007": {
+     "name": "Mess dual M"
+    },
+    "63000007": {
+     "name": "Power LD"
+    },
+    "5d000007": {
+     "name": "Flagman+"
+    },
+    "6d000007": {
+     "name": "Bog RedV"
+    },
+    "73000007": {
+     "name": "Classic Bass"
+    },
+    "75000007": {
+     "name": "Foxy Bass"
+    },
+    "77000007": {
+     "name": "Mess Bass"
+    },
+    "7a000008": {
+     "name": "AC Pre1"
+    },
+    "7b000008": {
+     "name": "AC Pre2"
+    }
+   }
+  },
+  {
+   "name": "cab",
+   "effects": {
+    "0100000a": {
+     "name": "TWD CP 1x8"
+    },
+    "0400000a": {
+     "name": "Dark VIT 1x12"
+    },
+    "0800000a": {
+     "name": "Foxy 1x12"
+    },
+    "0900000a": {
+     "name": "L-Star 1x12"
+    },
+    "1b00000a": {
+     "name": "Dark CS 2x12"
+    },
+    "1200000a": {
+     "name": "Dark Twin 2x12"
+    },
+    "1900000a": {
+     "name": "SUP Star 2x12"
+    },
+    "1100000a": {
+     "name": "J-120 2x12"
+    },
+    "0f00000a": {
+     "name": "Foxy 2x12"
+    },
+    "1300000a": {
+     "name": "UK GRN 2x12"
+    },
+    "2200000a": {
+     "name": "UK GRN 4x12"
+    },
+    "2500000a": {
+     "name": "Bog 4x12"
+    },
+    "2e00000a": {
+     "name": "Dizz 4x12"
+    },
+    "2000000a": {
+     "name": "EV 4x12"
+    },
+    "2800000a": {
+     "name": "Solo 4x12"
+    },
+    "2400000a": {
+     "name": "Mess 4x12"
+    },
+    "2600000a": {
+     "name": "Eagle 4x12"
+    },
+    "2900000a": {
+     "name": "Juice 4x12"
+    },
+    "1600000a": {
+     "name": "Bellman 2x12"
+    },
+    "3800000a": {
+     "name": "AMPG 4x10"
+    },
+    "0000100a": {
+     "name": "User IR 1"
+    },
+    "0100100a": {
+     "name": "User IR 2"
+    },
+    "0200100a": {
+     "name": "User IR 3"
+    },
+    "0300100a": {
+     "name": "User IR 4"
+    },
+    "0400100a": {
+     "name": "User IR 5"
+    },
+    "0500100a": {
+     "name": "User IR 6"
+    },
+    "0600100a": {
+     "name": "User IR 7"
+    },
+    "0700100a": {
+     "name": "User IR 8"
+    },
+    "0800100a": {
+     "name": "User IR 9"
+    },
+    "0900100a": {
+     "name": "User IR 10"
+    },
+    "0a00100a": {
+     "name": "User IR 11"
+    },
+    "0b00100a": {
+     "name": "User IR 12"
+    },
+    "0c00100a": {
+     "name": "User IR 13"
+    },
+    "0d00100a": {
+     "name": "User IR 14"
+    },
+    "0e00100a": {
+     "name": "User IR 15"
+    },
+    "0f00100a": {
+     "name": "User IR 16"
+    },
+    "1000100a": {
+     "name": "User IR 17"
+    },
+    "1100100a": {
+     "name": "User IR 18"
+    },
+    "1200100a": {
+     "name": "User IR 19"
+    },
+    "1300100a": {
+     "name": "User IR 20"
+    }
+   }
+  },
+  {
+   "name": "eq",
+   "effects": {
+    "35000001": {
+     "name": "EQ 1"
+    },
+    "36000001": {
+     "name": "EQ 2"
+    },
+    "39000001": {
+     "name": "Bass EQ 1"
+    },
+    "3a000001": {
+     "name": "Bass EQ 2"
+    },
+    "3c000001": {
+     "name": "Mesa EQ"
+    }
+   }
+  },
+  {
+   "name": "mod",
+   "effects": {
+    "00000004": {
+     "name": "Chorus"
+    },
+    "08000004": {
+     "name": "Flanger"
+    },
+    "11000004": {
+     "name": "Phaser"
+    },
+    "13000004": {
+     "name": "Vibrato"
+    },
+    "19000004": {
+     "name": "Tremolo"
+    },
+    "1f000004": {
+     "name": "Rotary"
+    },
+    "15000004": {
+     "name": "Ring Modulator"
+    },
+    "17000004": {
+     "name": "Uni-V"
+    },
+    "21000004": {
+     "name": "Auto Pan"
+    },
+    "26000004": {
+     "name": "Detune"
+    },
+    "28000004": {
+     "name": "Vibro Pan"
+    }
+   }
+  },
+  {
+   "name": "dly",
+   "effects": {
+    "0000000b": {
+     "name": "Pure Delay"
+    },
+    "0100000b": {
+     "name": "Analog Delay"
+    },
+    "0500000b": {
+     "name": "Slap Delay"
+    },
+    "0d00000b": {
+     "name": "Tape Echo"
+    },
+    "0200000b": {
+     "name": "Mod Delay"
+    },
+    "0b00000b": {
+     "name": "Reverse Delay"
+    },
+    "1300000b": {
+     "name": "Lo-Fi Delay"
+    },
+    "0900000b": {
+     "name": "Filter Delay"
+    },
+    "0600000b": {
+     "name": "Sweep Delay"
+    },
+    "0400000b": {
+     "name": "Ping Pong Delay"
+    }
+   }
+  },
+  {
+   "name": "rvb",
+   "effects": {
+    "0b00000c": {
+     "name": "Air"
+    },
+    "0000000c": {
+     "name": "Room"
+    },
+    "0100000c": {
+     "name": "Hall"
+    },
+    "0200000c": {
+     "name": "Church"
+    },
+    "1000000c": {
+     "name": "Spring"
+    },
+    "0f00000c": {
+     "name": "Plate"
+    },
+    "0400000c": {
+     "name": "Shimmer"
+    },
+    "0600000c": {
+     "name": "Reverse"
+    },
+    "0700000c": {
+     "name": "Arena"
+    },
+    "1500000c": {
+     "name": "Mod Reverb"
+    }
+   }
+  },
+  {
+   "name": "ns",
+   "effects": {}
+  }
+ ]
+}

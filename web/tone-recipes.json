@@ -1,0 +1,232 @@
+{
+ "tones": [
+  {
+   "name": "Yellow Rhythm+",
+   "slot": 57,
+   "description": "Yellow 리듬 · 살짝 깨지는 크런치로 스트로크가 앞으로 나옵니다",
+   "chain": [
+    {
+     "type": 30,
+     "params": {
+      "SUSTAIN": 60,
+      "LEVEL": 50,
+      "BLEND": 60,
+      "TONE": 52,
+      "PICKUP": 1
+     }
+    },
+    {
+     "type": 11,
+     "params": {
+      "GAIN": 14,
+      "TREBLE": 52,
+      "OUTPUT": 52
+     }
+    },
+    {
+     "type": 47,
+     "params": {
+      "GAIN": 22,
+      "BASS": 44,
+      "MID": 58,
+      "TREBLE": 56,
+      "CUT": 38,
+      "MASTER": 48,
+      "LEVEL": 62
+     }
+    },
+    {
+     "type": 3,
+     "params": {
+      "VOL": 72,
+      "LOW CUT": 80,
+      "HIGH CUT": 8300
+     }
+    },
+    {
+     "type": 19,
+     "params": {
+      "E.LEVEL": 10,
+      "TONE": 44,
+      "TIME": 24,
+      "MODE": 0,
+      "TAIL": 0
+     }
+    },
+    {
+     "type": 0,
+     "params": {
+      "GAIN": 24
+     }
+    }
+   ]
+  },
+  {
+   "name": "American Idiot+",
+   "slot": 58,
+   "description": "게인을 올리고 노이즈를 잡은 펑크 리듬",
+   "chain": [
+    {
+     "type": 35,
+     "params": {
+      "THRESH": 40,
+      "DECAY": 40
+     }
+    },
+    {
+     "type": 9,
+     "params": {
+      "DRIVE": 28,
+      "TONE": 52,
+      "LEVEL": 68
+     }
+    },
+    {
+     "type": 61,
+     "params": {
+      "MODE": 2,
+      "GAIN": 78,
+      "BASS": 46,
+      "MID": 68,
+      "TREBLE": 54,
+      "PRESENCE": 56,
+      "MASTER": 56,
+      "LEVEL": 20
+     }
+    },
+    {
+     "type": 3,
+     "params": {
+      "VOL": 72,
+      "LOW CUT": 90,
+      "HIGH CUT": 6600
+     }
+    },
+    {
+     "type": 0,
+     "params": {
+      "GAIN": 30
+     }
+    }
+   ]
+  },
+  {
+   "name": "IDL You Clean+",
+   "slot": 59,
+   "description": "옅은 코러스를 더한 클린 아르페지오",
+   "chain": [
+    {
+     "type": 30,
+     "params": {
+      "SUSTAIN": 70,
+      "LEVEL": 50,
+      "BLEND": 62,
+      "TONE": 52,
+      "PICKUP": 1
+     }
+    },
+    {
+     "type": 46,
+     "params": {
+      "GAIN": 18,
+      "BASS": 44,
+      "MID": 55,
+      "TREBLE": 62,
+      "BRIGHT": 56,
+      "MASTER": 48,
+      "LEVEL": 76
+     }
+    },
+    {
+     "type": 22,
+     "params": {
+      "RATE": 25,
+      "DEPTH": 35
+     }
+    },
+    {
+     "type": 3,
+     "params": {
+      "VOL": 72,
+      "LOW CUT": 75,
+      "HIGH CUT": 8300
+     }
+    },
+    {
+     "type": 19,
+     "params": {
+      "E.LEVEL": 16,
+      "TONE": 44,
+      "TIME": 32,
+      "MODE": 0,
+      "TAIL": 0
+     }
+    },
+    {
+     "type": 0,
+     "params": {
+      "GAIN": 79
+     }
+    }
+   ]
+  },
+  {
+   "name": "IDL You Chorus+",
+   "slot": 60,
+   "description": "후렴용 두꺼운 하이게인, 부스트로 밀어 줍니다",
+   "chain": [
+    {
+     "type": 35,
+     "params": {
+      "THRESH": 38,
+      "DECAY": 45
+     }
+    },
+    {
+     "type": 9,
+     "params": {
+      "DRIVE": 34,
+      "TONE": 48,
+      "LEVEL": 70
+     }
+    },
+    {
+     "type": 49,
+     "params": {
+      "GAIN": 80,
+      "BASS": 52,
+      "MID": 62,
+      "TREBLE": 50,
+      "PRESENCE": 48,
+      "MASTER": 58,
+      "LEVEL": 18
+     }
+    },
+    {
+     "type": 3,
+     "params": {
+      "VOL": 72,
+      "LOW CUT": 90,
+      "HIGH CUT": 6600
+     }
+    },
+    {
+     "type": 19,
+     "params": {
+      "E.LEVEL": 7,
+      "TONE": 44,
+      "TIME": 23,
+      "MODE": 0,
+      "TAIL": 0
+     }
+    },
+    {
+     "type": 0,
+     "params": {
+      "GAIN": 18
+     }
+    }
+   ]
+  }
+ ]
+}
