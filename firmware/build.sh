@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Builds the PedalCue firmware from public sources only. Linux x86_64.
 # usage: firmware/build.sh [work folder]
+#        firmware/build.sh --test    runs the host tests instead
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
+TEST=0
+if [ "${1:-}" = --test ]; then TEST=1; shift; fi
 WORK=${1:-$HERE/../build/firmware}
 FROST_COMMIT=565819f
 BETA=12
@@ -22,6 +25,13 @@ cd "$WORK/frost"
 
 [ -d "$WORK/OpenGP5" ] || python3 tools/fetch_platform.py --destination "$WORK/OpenGP5"
 [ -d "$WORK/OpenGP5Media" ] || python3 tools/fetch_platform.py --component media --destination "$WORK/OpenGP5Media"
+if [ "$TEST" = 1 ]; then
+  export CC=clang FROST_MEDIA_PLATFORM="$WORK/OpenGP5Media"
+  COPIES=$(mktemp -d)
+  (cd tests && ls test_*.py) | xargs -P "$(nproc)" -n1 "$HERE/test-file.sh" "$COPIES"
+  exit
+fi
+
 if [ ! -d "$WORK/toolchains" ]; then
   python3 tools/fetch_pinned_toolchains.py --output "$WORK/archives"
   bash tools/setup_toolchains.sh "$WORK/archives" "$WORK/toolchains"
@@ -31,10 +41,6 @@ CAB="$WORK/01-cookie-monster.wav"
 [ -f "$CAB" ] || curl -fsSL -o "$CAB" \
   https://github.com/freelender/frost-gp5/releases/download/v0.1.1/01-cookie-monster.wav
 echo "$CAB_SHA  $CAB" | sha256sum --check
-
-if [ "${FIRMWARE_TESTS:-0}" = 1 ]; then
-  CC=clang FROST_MEDIA_PLATFORM="$WORK/OpenGP5Media" python3 -m unittest discover -s tests
-fi
 
 STAGE=$(mktemp -d "$WORK/stage.XXXXXX")
 rmdir "$STAGE" # The stage tool only writes to a new folder.

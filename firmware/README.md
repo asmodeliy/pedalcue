@@ -34,7 +34,7 @@ On Linux x86_64 with git, Python 3, curl and `libc6-i386`:
 firmware/build.sh
 ```
 
-The script fetches Frost, OpenGP5, both compilers and the CC0 cabinet at fixed versions, applies the patch and writes `build/firmware/out/`. The [firmware workflow](../.github/workflows/firmware.yml) runs the same script and Frost's host tests, and its output is the file attached to releases.
+The script fetches Frost, OpenGP5, both compilers and the CC0 cabinet at fixed versions, applies the patch and writes `build/firmware/out/`. The [firmware workflow](../.github/workflows/firmware.yml) runs the same script and, with `--test`, Frost’s host tests, and its output is the file attached to releases.
 
 ## Status
 

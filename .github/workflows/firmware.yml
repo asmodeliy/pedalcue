@@ -6,18 +6,22 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: sudo apt-get update -q && sudo apt-get install -yq clang libc6-i386 xz-utils
+      - run: firmware/build.sh --test
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -yq libc6-i386
       - run: firmware/build.sh
-        env:
-          FIRMWARE_TESTS: 1
       - uses: actions/upload-artifact@v6
         with:
           name: firmware

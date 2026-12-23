@@ -4215,6 +4215,36 @@ index 7e1002c..12bd023 100644
      def test_pedal_presets_are_managed_by_the_site(self):
          c=self.lib
          for i in (0,1,20):c.ge_queue_raw(1,0,1000+100*i);self.settle();self.assertEqual(c.ge_flash_save(i),1);self.settle()
+diff --git a/tools/bp1048_bluetooth/ron_vendor_radio.h b/tools/bp1048_bluetooth/ron_vendor_radio.h
+new file mode 100644
+index 0000000..47461f2
+--- /dev/null
++++ b/tools/bp1048_bluetooth/ron_vendor_radio.h
+@@ -0,0 +1,24 @@
++#ifndef RON_VENDOR_RADIO_H
++#define RON_VENDOR_RADIO_H
++
++#include <stdint.h>
++
++/* Controller main loop only. Replaces the OpenGP5 BLE radio backend. */
++int ron_vendor_radio_start(const uint8_t classic_address[6],
++                           const uint8_t ble_address[6], uint8_t frequency_trim);
++void ron_vendor_radio_poll(void);
++void ron_vendor_radio_set_enabled(int enabled);
++int ron_vendor_radio_midi_notify(const uint8_t *bytes, unsigned count);
++void ron_vendor_radio_set_midi_receiver(void (*receiver)(const uint8_t *, unsigned));
++
++void ron_vendor_midi_receive(const uint8_t *, unsigned);
++unsigned ron_vendor_radio_ble_state(void);
++int ron_vendor_audio_connected(void);
++int ron_vendor_radio_midi_subscribed(void);
++void ron_vendor_radio_status(uint32_t result[5]);
++
++/* Vendor interrupt vectors for Classic and LE. */
++void gp5_bt_irq(void);
++void gp5_ble_irq(void);
++
++#endif
 diff --git a/tools/capture_ron_p5.py b/tools/capture_ron_p5.py
 new file mode 100644
 index 0000000..216d53a
