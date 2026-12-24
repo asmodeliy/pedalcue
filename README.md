@@ -24,7 +24,7 @@
 
 ### Songs with parts
 
-Tap a part and the pedal loads its preset, with the song and part name on its own screen. A preset is marked as loaded only after the pedal confirms it.
+Tap a part and the pedal loads its preset. With the open firmware, the song and part name appear on the pedal, and the app marks a preset as loaded only after the pedal confirms it.
 
 </td>
 <td width="50%"><img src="docs/stage.webp" width="100%" alt="Tapping Riff and Solo on the stage screen"></td>
@@ -83,7 +83,7 @@ The open firmware is in [`firmware/`](firmware/README.md): a patch on Frost, a b
 
 **A pedal that decodes 20 bytes at a time.** Messages are MIDI SysEx with a CRC-8 checksum, each byte split into two. Over Bluetooth, every write has to fit the pedal's 20-byte decoder, so [`frost-midi.js`](web/frost-midi.js) cuts frames into packets the pedal can join again.
 
-**Switching has to be trustworthy on stage.** The app marks a preset as loaded only after the pedal confirms it. If you tap again while a switch is pending, only the latest tap is kept ([`sysex.js`](web/sysex.js), [`commands.js`](web/commands.js)).
+**Switching has to be trustworthy on stage.** With the open firmware, the app marks a preset as loaded only after the pedal confirms it. With stock firmware it shows the new preset as soon as the command is sent. If you tap again while a switch is pending, only the latest tap is kept ([`sysex.js`](web/sysex.js), [`commands.js`](web/commands.js)).
 
 **Two firmwares, one app.** On connect the app asks a question only the open firmware can answer, then falls back to the stock protocol.
 
